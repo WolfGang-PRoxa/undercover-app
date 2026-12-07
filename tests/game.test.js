@@ -381,3 +381,10 @@ for (const game of GAMES) {
     });
   });
 }
+
+it('publishes a manifest that matches the installed files', async () => {
+  const { buildManifest } = await import('../scripts/manifest.js');
+  assert.equal(readFileSync(new URL('manifest.json', root), 'utf8'), buildManifest());
+  const { script } = await load();
+  assert.equal(readJson('manifest.json').version, script.APP_VERSION);
+});

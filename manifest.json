@@ -1,0 +1,16 @@
+{
+  "name": "Undercover",
+  "version": "2.0.0",
+  "files": [
+    {
+      "path": "Undercover.js",
+      "size": 94927,
+      "sha256": "c89f5a61ce8c6767ec005d4a98d54403234936391ac278d0bd95896f854fa83a"
+    },
+    {
+      "path": "Installer Undercover.js",
+      "size": 11558,
+      "sha256": "66fcfe91e7a439adf0bcce0242e26b1bcbe71a41685ed971376dec04b16cea92"
+    }
+  ]
+}
