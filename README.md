@@ -11,32 +11,37 @@ Undercover is a party game for the iOS **[Scriptable](https://scriptable.app)** 
 - downloadable word lists, plus your own lists;
 - a text log of every game.
 
-The game exists in English (`undercover_en.js`) and in French (`undercover_fr.js`).
+The game is in English and in French: on first launch it follows the language of the iPhone (French if it is set to French, English otherwise), and the language can be changed in _Advanced settings > Language_.
 
 ## Installation
 
 1. Install [Scriptable](https://apps.apple.com/app/scriptable/id1405459188) on your iPhone or iPad.
-2. In Scriptable, create a new script, name it `Installer Undercover` and paste the content of [`undercover_installer_en.js`](undercover_installer_en.js) (or [`undercover_installer_fr.js`](undercover_installer_fr.js) for the French version).
-3. Run it: it downloads the game from the `main` branch of this repository, saves it as the `Undercover_en` script (`Undercover` in French) and offers to launch it.
+2. In Scriptable, create a new script, name it `Installer Undercover` and paste the content of [`Installer Undercover.js`](Installer%20Undercover.js).
+3. Run it: it installs the `Undercover` script from the `main` branch of this repository and offers to launch it.
 
 On first launch, the game creates its data folder and downloads the official word lists.
 
 ## Updating
 
-- **Game**: run `Installer Undercover` again. It downloads the latest version and replaces the script.
+- **Game**: run `Installer Undercover` again, or use _Advanced settings > Check for updates_ in the game. The installer reads [`manifest.json`](manifest.json) (version, then size and SHA-256 hash of each file): it downloads only the files that changed, checks all of them before writing anything, keeps the previous version of each replaced file in `Scriptable/Undercover/previous/`, does nothing when everything is up to date, and updates itself.
 - **Word lists**: in the game, _Advanced settings > Change word list > Update official lists_.
+
+### Coming from 1.x
+
+Version 1.x had two scripts, `Undercover` (French) and `Undercover_en` (English). Running an old installer now installs `Installer Undercover`, which replaces them with the single `Undercover` script and removes `Undercover_en` (a copy of each is kept in `previous/`). Players, scores, lists and logs are kept: on first launch, the game converts the data of 1.x and keeps the language that was used.
 
 ## Data location
 
 Data is stored in `Scriptable/Undercover/`, on **iCloud Drive** when available (synchronized between your devices), otherwise _On My iPhone_. You can open it from the Files app.
 
-| Path                       | Content                                                                              |
-| -------------------------- | ------------------------------------------------------------------------------------ |
-| `players.json`             | Player profiles, cumulative scores and per-role statistics (`played`, `won`, `lost`) |
-| `config.json`              | Debug mode and session settings (role or nickname in SMS, active word list)          |
-| `lists/`                   | Official lists downloaded from the repository and your own lists                     |
-| `lists/*__used_words.json` | Word groups already played with each list                                            |
-| `logs/`                    | One text log per game, also available in the _Game history_ screen                   |
+| Path                       | Content                                                                               |
+| -------------------------- | ------------------------------------------------------------------------------------- |
+| `players.json`             | Player profiles, cumulative scores and per-role statistics (`played`, `won`, `lost`)  |
+| `config.json`              | Language, debug mode and session settings (role or nickname in SMS, active word list) |
+| `lists/`                   | Official lists downloaded from the repository and your own lists                      |
+| `lists/*__used_words.json` | Word groups already played with each list                                             |
+| `logs/`                    | One text log per game, also available in the _Game history_ screen                    |
+| `previous/`                | Previous version of the scripts replaced by the installer                             |
 
 ### Word lists
 
@@ -64,7 +69,9 @@ To use your own list, drop a `.json` file in `Scriptable/Undercover/lists/` and 
 
 ## How it works
 
-Each script is a single-page application inside one Scriptable `UITable`:
+`Undercover.js` is a single-page application inside one Scriptable `UITable`:
+
+- Every text of the interface, of the SMS and of the logs is in the `STRINGS` dictionary (`en` and `fr`), read with `t('key', { placeholders })`. Roles use the ids `civil`, `undercover` and `mrwhite`, shown with `roleName()`.
 
 - `main()` runs an endless loop around `startApp()`, which shows the interface and resolves a `Promise` when the user launches a game or quits.
 - `render()` clears the table and rebuilds the current view (`appState.view`: main menu, leaderboard, game in progress, rules...).
@@ -82,10 +89,13 @@ npm install      # install the development tools
 npm test         # run the tests (fake Scriptable environment in tests/)
 npm run format   # format the code with Prettier
 npm run lint     # check the code with ESLint
-npm run check    # Prettier check + ESLint, as in CI
+npm run manifest # rewrite manifest.json after changing Undercover.js or Installer Undercover.js
+npm run check    # Prettier check + ESLint + manifest up to date, as in CI
 ```
 
-Work happens on the `dev` branch. The installers read `main`, so only tested versions are merged into it. The version is the `APP_VERSION` constant at the top of each script (`X.Y.Z` format) and changes are listed in [CHANGELOG.md](CHANGELOG.md).
+Work happens on the `dev` branch. The installer reads `main`, so only tested versions are merged into it. To try a version of `dev` on an iPhone, run a copy of `Installer Undercover` with `BRANCH = 'dev'`. The version is the `APP_VERSION` constant at the top of `Undercover.js` (`X.Y.Z` format) and changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
+`undercover_fr.js` and `undercover_en.js` are only a bridge for the installers of 1.x, which download them: they install `Installer Undercover` and run it.
 
 ## License
 

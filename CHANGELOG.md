@@ -6,16 +6,27 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-07
+
 ### Added
 
+- Single `Undercover` script in English and French: every text is in a dictionary, the language follows the iPhone on first launch and can be changed in _Advanced settings > Language_.
+- `Installer Undercover` installs and updates from `manifest.json` (version, size and SHA-256 of each file): only changed files are downloaded, everything is checked before writing, the previous version is kept in `Undercover/previous/`, nothing happens when up to date, and the installer updates itself.
+- _Advanced settings > Check for updates_ in the game.
 - MIT license.
 - English README with a French translation (`README.fr.md`), and French changelog (`CHANGELOG.fr.md`).
-- Prettier and ESLint (`npm run check`), automated tests with a fake Scriptable environment (`npm test`) and a CI workflow on every push.
+- Prettier and ESLint (`npm run check`), automated tests with a fake Scriptable environment (`npm test`), `npm run manifest`, and a CI workflow on every push.
 
 ### Changed
 
-- Version in `X.Y.Z` format (`APP_VERSION = "1.2.0"`).
+- The data of 1.x is converted on first launch without loss (English keys: `nickname`, `undercover` role, `showNicknameInMessage`; played groups of the built-in lists) and the language that was used is kept.
+- `undercover_fr.js` and `undercover_en.js`, downloaded by the installers of 1.x, now install `Installer Undercover`, which removes the `Undercover_en` script.
+- Version in `X.Y.Z` format.
 - Code formatted with Prettier.
+
+### Removed
+
+- `undercover_installer_fr.js` and `undercover_installer_en.js`, replaced by `Installer Undercover.js`.
 
 ## [1.2.0] - 2026-11-21
 
