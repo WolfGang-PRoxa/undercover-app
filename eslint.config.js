@@ -49,7 +49,7 @@ export default [
   },
   {
     // Scriptable runs each script inside an async function, so top-level await is allowed (module parsing).
-    files: ['undercover_*.js'],
+    files: ['Undercover.js', 'Installer Undercover.js', 'undercover_*.js'],
     languageOptions: {
       globals: scriptableGlobals,
     },

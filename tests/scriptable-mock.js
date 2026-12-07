@@ -78,7 +78,7 @@ export class MemoryFileManager {
 }
 
 // Builds the Scriptable globals. `alertResponses` gives the index returned by each presentAlert() call (default 0).
-export function createScriptableEnv({ alertResponses = [], requests = {}, iCloud = true } = {}) {
+export function createScriptableEnv({ alertResponses = [], requests = {}, iCloud = true, language = 'en' } = {}) {
   const fm = new MemoryFileManager({ iCloud });
   const alerts = [];
   const responses = [...alertResponses];
@@ -189,6 +189,7 @@ export function createScriptableEnv({ alertResponses = [], requests = {}, iCloud
       },
       QuickLook: { present: async () => {} },
       Safari: { open: () => {} },
+      Device: { language: () => language },
       Script: { name: () => 'Undercover', complete: () => {} },
       config: { runsInApp: true, runsInWidget: false },
       args: { queryParameters: {} },
@@ -199,7 +200,19 @@ export function createScriptableEnv({ alertResponses = [], requests = {}, iCloud
 // Functions and state exposed to the tests by loadScript().
 const EXPORTS = [
   'APP_VERSION',
-  'LANG',
+  'LANGUAGES',
+  'STRINGS',
+  't',
+  'roleName',
+  'loadConfig',
+  'setLanguage',
+  'loadPlayers',
+  'savePlayers',
+  'migrateLegacyData',
+  'compareVersions',
+  'embeddedKey',
+  'configPath',
+  'playersPath',
   'EMBEDDED_WORDS',
   'parseWordList',
   'loadWordPool',
@@ -223,7 +236,7 @@ export async function loadScript(file, env = createScriptableEnv()) {
   const source = readFileSync(file, 'utf8');
   const ending = /await main\(\);\s*$/;
   if (!ending.test(source)) throw new Error(`${file} does not end with "await main();"`);
-  const exported = `return { ${EXPORTS.join(', ')}, get appState() { return appState; }, get sessionConfig() { return sessionConfig; } };`;
+  const exported = `return { ${EXPORTS.join(', ')}, get appState() { return appState; }, get sessionConfig() { return sessionConfig; }, get lang() { return lang; } };`;
   const body = source.replace(ending, exported);
   const names = Object.keys(env.globals);
   const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor;
